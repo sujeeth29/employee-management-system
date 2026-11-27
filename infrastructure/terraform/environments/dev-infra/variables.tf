@@ -54,3 +54,17 @@ variable "dev_infra_cluster_bastion_instance_type" {
 variable "dev_infra_enable_cluster_bastion_server" {
   type = bool
 }
+
+variable "dev_infra_cluster_lb_public_subnets" {
+  type = map(object({
+    cidr = string
+    availability_zone = string
+  }))
+}
+
+variable "dev_infra_cluster_lb_private_subnets" {
+  type = map(object({
+    cidr = string
+    availability_zone = string
+  }))
+}

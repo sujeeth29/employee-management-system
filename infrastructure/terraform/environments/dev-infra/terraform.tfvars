@@ -31,3 +31,25 @@ dev_infra_cluster_node_group_policies = [  "arn:aws:iam::aws:policy/AmazonEC2Con
 dev_infra_node_group_instance_type = "t3.medium"
 dev_infra_cluster_bastion_instance_type = "t3.micro"
 dev_infra_enable_cluster_bastion_server = true
+
+dev_infra_cluster_lb_public_subnets = {
+  "lb_subnet_1" = {
+    cidr = "10.0.5.0/27"
+    availability_zone = "ap-south-1a"
+  }
+  "lb_subnet_2" = {
+    cidr = "10.0.5.32/27"
+    availability_zone = "ap-south-1b"
+  }
+}
+
+dev_infra_cluster_lb_private_subnets = {
+  "pri_lb_subent_1" = {
+    cidr = "10.0.5.64/27"
+    availability_zone = "ap-south-1a"
+  }
+  "pri_lb_subnet_2" = {
+    cidr = "10.0.5.96/27"
+    availability_zone = "ap-south-1b"
+  }
+}

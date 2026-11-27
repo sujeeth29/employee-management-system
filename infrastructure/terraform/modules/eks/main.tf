@@ -52,24 +52,25 @@ resource "aws_iam_role_policy_attachment" "emp_infra_cluster_role_policy_attachm
 
 ################# EKS Cluster Bastion ################
 
-data "aws_ami" "emp_infra_amz_linux_ami_id" {
+data "aws_ami" "emp_infra_ubuntu_linux_ami_id" {
   most_recent = true
-  owners = [ "amazon" ]
+  owners = [ "099720109477" ]
   filter {
     name = "name"
-    values = [ "amzn2-ami-hvm-*-x86_64-gp2" ]
+    values = [ "ubuntu/images/hvm-ssd-gp3/ubuntu-*-*-amd64-server-*" ]
   }
   filter {
-    name = "architecture"
-    values = [ "X86_64" ]
+    name = "virtualization-type"
+    values = [ "hvm" ]
   }
 }
+
 
 resource "aws_security_group" "emp_infra_cluster_bastion_security_group" {
   count = var.emp_infra_enable_cluster_bastion_server ? 1 : 0
   vpc_id = var.emp_infra_vpc_id
-  name = "${var.emp_infra_env}-cluster-bastion-security-group"
-  description = "${var.emp_infra_env} cluster bastion's security group"
+  name = "${var.emp_infra_env}-bastion-sg"
+  description = "${var.emp_infra_env}_cluster_bastions_sg"
   ingress {
     from_port = 22
     to_port = 22  
@@ -86,9 +87,9 @@ resource "aws_security_group" "emp_infra_cluster_bastion_security_group" {
 
 resource "aws_instance" "emp_infra_cluster_bastion" {
   count = var.emp_infra_enable_cluster_bastion_server ? 1 : 0
-  ami = data.aws_ami.emp_infra_amz_linux_ami_id.id
+  ami = data.aws_ami.emp_infra_ubuntu_linux_ami_id.id
   subnet_id = var.emp_infra_cluster_bastion_subnet
-  security_groups = [ aws_security_group.emp_infra_cluster_bastion_security_group[count.index].id ]
+  vpc_security_group_ids = [ aws_security_group.emp_infra_cluster_bastion_security_group[count.index].id ]
   iam_instance_profile = aws_iam_instance_profile.emp_infra_cluster_bastion_instance_policy[count.index].name
   instance_type = var.emp_infra_cluster_bastion_instance_type
   tags = {
@@ -124,7 +125,7 @@ resource "aws_iam_policy" "emp_infra_cluster_bastion_policy" {
       {
         Effect = "Allow"
         Action = [
-          "eks:DescribeCluser",
+          "eks:DescribeCluster",
           "eks:ListClusters"
         ]
         Resource = [ aws_eks_cluster.emp_infra_eks_cluster.arn ]
@@ -135,7 +136,7 @@ resource "aws_iam_policy" "emp_infra_cluster_bastion_policy" {
 
 resource "aws_iam_role_policy_attachment" "emp_infra_bastion_role_policy_attach" {
   count = var.emp_infra_enable_cluster_bastion_server ? 1 : 0
-  role = aws_iam_role.emp_infra_cluster_bastion_role[count.index].arn
+  role = aws_iam_role.emp_infra_cluster_bastion_role[count.index].name
   policy_arn = aws_iam_policy.emp_infra_cluster_bastion_policy[count.index].arn
 }
 
@@ -155,11 +156,12 @@ resource "aws_eks_access_entry" "emp_infra_cluster_access_entry" {
 resource "aws_eks_access_policy_association" "emp_infra_cluster_access_policy" {
   count = var.emp_infra_enable_cluster_bastion_server ? 1 : 0
   cluster_name = aws_eks_cluster.emp_infra_eks_cluster.name
-  policy_arn = "arn:aws:eks::aws:cluster_access_policy/AmazonEKSClusterAdminPolicy"
   principal_arn = aws_iam_role.emp_infra_cluster_bastion_role[count.index].arn
+  policy_arn = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
   access_scope {
     type = "cluster"
   }
+  depends_on = [ aws_eks_access_entry.emp_infra_cluster_access_entry ]
 }
 
 ############### EKS cluster node group #################
@@ -205,4 +207,62 @@ resource "aws_eks_node_group" "emp_infra_cluster_node_group" {
   }
 
   depends_on = [ aws_iam_role.emp_infra_node_group_role ]
+}
+
+##################################################
+
+############ EKS dedicated Subnets for Load balancing #############
+
+resource "aws_subnet" "emp_infra_cluster_lb_public_subnets" {
+  for_each = var.emp_infra_cluster_lb_public_subnets
+  vpc_id = var.emp_infra_vpc_id
+  availability_zone = each.value.availability_zone
+  cidr_block = each.value.cidr
+  map_public_ip_on_launch = false
+  tags = {
+    Name = "${var.emp_infra_env}-cluster-lb-pub-subnets"
+    "kubernetes.io/role/elb" = "1"
+    "kubernetes.io/cluster/${var.emp_infra_env}-infra-cluster" = "1"
+  }
+}
+
+resource "aws_subnet" "emp_infra_cluster_lb_private_subnets" {
+  for_each = var.emp_infra_cluster_lb_private_subnets
+  vpc_id = var.emp_infra_vpc_id
+  cidr_block = each.value.cidr
+  availability_zone = each.value.availability_zone
+  map_public_ip_on_launch = false
+  tags = {
+    Name = "${var.emp_infra_env}-cluster-lb-pri-subnets"
+    "kubernetes.io/role/internal-elb" = "1"
+    "kubernetes.io/cluster/${var.emp_infra_env}-infra-cluster" = "1"
+  }
+}
+
+resource "aws_route_table" "emp_infra_cluster_lb_public_rt" {
+  vpc_id = var.emp_infra_vpc_id
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = var.emp_infra_igw_id
+  }
+}
+
+resource "aws_route_table_association" "emp_infra_cluster_lb_pub_sub_asso" {
+  count = length(values(aws_subnet.emp_infra_cluster_lb_public_subnets)[*].id)
+  route_table_id = aws_route_table.emp_infra_cluster_lb_public_rt.id
+  subnet_id = values(aws_subnet.emp_infra_cluster_lb_public_subnets)[count.index].id
+}
+
+resource "aws_route_table" "emp_infra_cluster_lb_private_rt" {
+  vpc_id = var.emp_infra_vpc_id
+  route {
+    cidr_block = "0.0.0.0/0"
+    nat_gateway_id = var.emp_infra_nat_gw_id
+  }
+}
+
+resource "aws_route_table_association" "emp_infra_cluster_lb_pri_sub_asso" {
+  count = length(values(aws_subnet.emp_infra_cluster_lb_private_subnets)[*].id)
+  route_table_id = aws_route_table.emp_infra_cluster_lb_private_rt.id
+  subnet_id = values(aws_subnet.emp_infra_cluster_lb_private_subnets)[count.index].id
 }

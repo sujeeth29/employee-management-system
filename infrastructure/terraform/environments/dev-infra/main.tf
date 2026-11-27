@@ -54,6 +54,10 @@ module "dev_infra_eks_cluster" {
   emp_infra_cluster_bastion_subnet = module.dev_vpc.emp_infra_public_subnet_ids[0] #
   emp_infra_cluster_bastion_instance_type = var.dev_infra_cluster_bastion_instance_type
   emp_infra_enable_cluster_bastion_server = var.dev_infra_enable_cluster_bastion_server
+  emp_infra_cluster_lb_public_subnets = var.dev_infra_cluster_lb_public_subnets
+  emp_infra_cluster_lb_private_subnets = var.dev_infra_cluster_lb_private_subnets
+  emp_infra_igw_id = module.dev_vpc.emp_infra_igw_id
+  emp_infra_nat_gw_id = module.dev_vpc.emp_infra_nat_gw_id
   depends_on = [ module.dev_vpc ]
 }
 

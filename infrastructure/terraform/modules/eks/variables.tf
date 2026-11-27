@@ -29,6 +29,13 @@ variable "emp_infra_vpc_id" {
   type = string
 }
 
+variable "emp_infra_igw_id" {
+  type = string
+}
+
+variable "emp_infra_nat_gw_id" {
+  type = string
+}
 variable "emp_infra_cluster_bastion_subnet" {
   type = string
 }
@@ -39,4 +46,18 @@ variable "emp_infra_cluster_bastion_instance_type" {
 
 variable "emp_infra_enable_cluster_bastion_server" {
   type = bool
+}
+
+variable "emp_infra_cluster_lb_public_subnets" {
+  type = map(object({
+    cidr = string
+    availability_zone = string
+  }))
+}
+
+variable "emp_infra_cluster_lb_private_subnets" {
+  type = map(object({
+    cidr = string
+    availability_zone = string
+  }))
 }
