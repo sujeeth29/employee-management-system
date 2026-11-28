@@ -92,6 +92,7 @@ resource "aws_instance" "emp_infra_cluster_bastion" {
   vpc_security_group_ids = [ aws_security_group.emp_infra_cluster_bastion_security_group[count.index].id ]
   iam_instance_profile = aws_iam_instance_profile.emp_infra_cluster_bastion_instance_policy[count.index].name
   instance_type = var.emp_infra_cluster_bastion_instance_type
+  user_data = file("${path.module}/tools_installation.sh")
   tags = {
     Name = "${var.emp_infra_env}-cluster-bastion"
   }
@@ -129,6 +130,33 @@ resource "aws_iam_policy" "emp_infra_cluster_bastion_policy" {
           "eks:ListClusters"
         ]
         Resource = [ aws_eks_cluster.emp_infra_eks_cluster.arn ]
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "ecr:ListImages",
+          "ecr:DescribeImages",
+          "ecr:DescribeRegistry",
+          "ecr:PutImage",
+          "ecr:PutImageScanningConfiguration",
+          "ecr:PutImageTagMutability",
+          "ecr:StartImageScan",
+          "ecr:PutImageTagMutability",
+          "ecr:InitiateLayerUpload",
+          "ecr:UploadLayerPart",
+          "ecr:CompleteLayerUpload",
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:BatchGetImage",
+          "ecr:GetDownloadUrlForLayer"
+        ]
+        Resource = var.emp_infra_ecr_registries_arns 
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "ecr:GetAuthorizationToken"
+        ]
+        Resource = "*"
       }
     ]
   })

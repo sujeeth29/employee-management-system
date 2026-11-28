@@ -58,6 +58,7 @@ module "dev_infra_eks_cluster" {
   emp_infra_cluster_lb_private_subnets = var.dev_infra_cluster_lb_private_subnets
   emp_infra_igw_id = module.dev_vpc.emp_infra_igw_id
   emp_infra_nat_gw_id = module.dev_vpc.emp_infra_nat_gw_id
+  emp_infra_ecr_registries_arns = values(module.dev_infra_ecr)[*].emp_infra_ecr_registries_arns
   depends_on = [ module.dev_vpc ]
 }
 

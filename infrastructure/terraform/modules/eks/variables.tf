@@ -61,3 +61,7 @@ variable "emp_infra_cluster_lb_private_subnets" {
     availability_zone = string
   }))
 }
+
+variable "emp_infra_ecr_registries_arns" {
+  type = list(string)
+}

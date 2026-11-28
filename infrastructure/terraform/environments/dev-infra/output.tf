@@ -13,3 +13,7 @@ output "dev_infra_cluster_bastion_publicIp" {
 output "dev_infra_ecr_urls" {
   value = values(module.dev_infra_ecr)[*].emp_infra_ecr_repositories
 }
+
+output "dev_infra_ecr_registries_arns" {
+  value = values(module.dev_infra_ecr)[*].emp_infra_ecr_registries_arns
+}
