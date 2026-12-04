@@ -307,6 +307,10 @@ resource "aws_iam_openid_connect_provider" "emp_infra_oidc_trust" {
   thumbprint_list = [ data.tls_certificate.emp_infra_eks_cert.certificates[0].sha1_fingerprint ]
 }
 ## 3. create an IAM Role with Fedeation trush relationship between EKS OIDC and AWS IAM along with required poliies
+locals {
+  oidc_host = replace(aws_iam_openid_connect_provider.emp_infra_oidc_trust.url,"https://","")
+}
+
 resource "aws_iam_role" "emp_infra_eks_oidc_lb_role" {
   name = "AmazonEKSLoadBalancerControllerRole"
   assume_role_policy = jsonencode(
@@ -320,12 +324,8 @@ resource "aws_iam_role" "emp_infra_eks_oidc_lb_role" {
         }
         Condition = {
           StringEquals = {
-            "${replace(aws_iam_openid_connect_provider.emp_infra_oidc_trust.url, "https://","")}:sub" = [ "system:serviceaccount:kube-system:aws-load-balancer-controller" ]
-          }
-        }
-        Condition = {
-          StringEquals = {
-            "${replace(aws_iam_openid_connect_provider.emp_infra_oidc_trust.url, "https://","")}:aud" = [ "sts.amazonaws.com" ]
+            "${local.oidc_host}:sub" = [ "system:serviceaccount:kube-system:aws-load-balancer-controller" ]
+            "${local.oidc_host}:aud" = [ "sts.amazonaws.com" ]
           }
         }
       }] 

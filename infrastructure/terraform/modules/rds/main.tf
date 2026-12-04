@@ -55,6 +55,9 @@ resource "aws_iam_policy" "emp_infra_db_secret_access_policy" {
   })
 }
 
+locals {
+  oidc_host = replace(var.emp_infra_cluster_oidc_url,"https://","")
+}
 resource "aws_iam_role" "emp_infra_db_secret_access_role" {
   name = "${var.emp_infra_env}-db-access-role"
   assume_role_policy = jsonencode({
@@ -70,12 +73,8 @@ resource "aws_iam_role" "emp_infra_db_secret_access_role" {
             }
             Condition = {
               StringEquals = {
-                "${replace(var.emp_infra_cluster_oidc_url,"https://", "")}:sub" = [ "system:serviceaccount:dev-emp:dev-emp-app-be-sa" ]
-              }
-            }
-            Condition = {
-              StringEquals = {
-                "${replace(var.emp_infra_cluster_oidc_url,"https://","")}:aud" = [ "sts.amazonaws.com" ]
+                "${local.oidc_host}:sub" = [ "system:serviceaccount:dev-emp:dev-emp-app-be-sa" ]
+                "${local.oidc_host}:aud" = [ "sts.amazonaws.com" ]
               }
             }
         }
