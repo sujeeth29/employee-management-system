@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: dev-emp-frontend-service
+  namespace: dev-emp
+spec:
+  selector:
+    app: dev-emp-frontend-pods
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: ClusterIP

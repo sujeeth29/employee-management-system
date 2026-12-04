@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Service
+metadata:
+  name: dev-emp-backend-service
+  namespace: dev-emp
+  annotations:
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-path: "/api/departments"
+    alb.ingress.kubernetes.io/healthcheck-port: "8080"
+    alb.ingress.kubernetes.io/successCodes: "200-399"
+    alb.ingress.kubernetes.io/healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/unhealth-threshold-count: "2"
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "15"
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: "10"
+spec:
+  selector:
+    app: dev-emp-backend-pods
+  ports:
+    - protocol: TCP
+      targetPort: 8080
+      port: 8080
+  type: ClusterIp 
+  

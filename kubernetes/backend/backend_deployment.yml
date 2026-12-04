@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dev-emp-backend-dp
+  namespace: dev-emp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dev-emp-backend-pods
+  template:
+    metadata:
+      labels:
+        app: dev-emp-backend-pods
+    spec:
+      serviceAccountName: dev-emp-app-be-sa
+      imagePullSecrets:
+        - name: docker-creds
+      containers:
+        - name: dev-emp-backend-container
+          image: dev-emp-backend-image:01
+          ports:
+            - containerPort: 8080
+          imagePullPolicy: "Always"
+          env:
+            - name: MYSQL_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: dev-emp-backend-secrets
+                  key: MYSQL_HOST
+            - name: AWS_SECRET_NAME
+              value: ## pass the secret manager arn, which was created along with RDS instance 
+            - name: MYSQL_DB
+              valueFrom:
+                secretKeyRef:
+                  name: dev-emp-backend-secrets
+                  key: MYSQL_DB
+            - name: MYSQL_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: dev-emp-backend-configmap
+                  key: MYSQL_PORT
+            - name: SSL_STATUS
+              valueFrom:
+                configMapKeyRef:
+                  name: dev-emp-backend-configmap
+                  key: SSL_STATUS
+            - name: JWT_SECRET
+              valueFrom:
+                configMapKeyRef:
+                  name: dev-emp-backend-configmap
+                  key: JWT_SECRET
+          resources:
+            requests:
+              cpu: 100m
+              memory: 400Mi
+            limits:
+              cpu: 200m
+              memory: 600Mi
+          startupProbe:
+            httpGet:
+              path: /api/departments
+              port: 8080
+            initalDelaySeconds: 100
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/departments
+              port: 8080
+            initalDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: 
+              path: /api/departments
+              port: 8080
+            initalDelaySeconds: 10
+            periodSeconds: 5

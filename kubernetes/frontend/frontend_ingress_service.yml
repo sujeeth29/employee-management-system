@@ -1,0 +1,68 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dev-emp-frontend-ingress
+  namespace: dev-emp
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip 
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: ## Pass the acm arn, which you have created for you domain
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
+    alb.ingress.kubernetes.io/healthcheck-path: /
+spec:
+  ingressClassName: alb 
+  rules:
+    - host: app.omegatechlabs.space
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: dev-emp-frontend-service
+                port: 
+                  number: 80
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: dev-emp-backend-service
+                port:
+                  number: 8080
+          - path: /authenticate
+            pathType: Prefix
+            backend:
+              service:
+                name: dev-emp-backend-service
+                port:
+                  number: 8080
+          - path: /login
+            pathType: Prefix
+            backend:
+              service:
+                name: dev-emp-backend-service
+                port:
+                  number: 8080
+          - path: /register
+            pathType: Prefix
+            backend:
+              service:
+                name: dev-emp-backend-service
+                port:
+                  number: 8080
+          - path: /reset-password
+            pathType: Prefix
+            backend:
+              service:
+                name: dev-emp-backend-service
+                port:
+                  number: 8080
+          - path: /verify-username
+            pathType: Prefix
+            backend:
+              service:
+                name: dev-emp-backend-service
+                port:
+                  number: 8080

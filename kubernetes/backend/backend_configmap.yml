@@ -1,0 +1,9 @@
+apiVersion: v1 
+kind: ConfigMap
+metadata:
+  name: dev-emp-backend-configmap
+  namespace: dev-emp
+data:
+  MYSQL_PORT: "3306"   ## if RDS port was changed, use the same port here as well
+  SSL_STATUS: "REQUIRED" 
+  JWT_SECRET: "jwt1234" ## this is a random value, 
