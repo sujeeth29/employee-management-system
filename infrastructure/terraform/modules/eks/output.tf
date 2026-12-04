@@ -17,3 +17,7 @@ output "emp_infra_cluster_oidc_url" {
 output "emp_infra_node_group_sg_id" {
   value = aws_eks_cluster.emp_infra_eks_cluster.vpc_config[0].cluster_security_group_id
 }
+
+output "emp_infra_lb_role_arn" {
+  value = aws_iam_role.emp_infra_eks_oidc_lb_role.arn
+}

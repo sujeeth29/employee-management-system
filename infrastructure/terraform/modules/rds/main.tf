@@ -37,6 +37,7 @@ resource "aws_db_instance" "emp_infra_db_server" {
   multi_az = var.emp_infra_db_multi_az
   manage_master_user_password = true
   publicly_accessible = false 
+  skip_final_snapshot = true
   vpc_security_group_ids = [ aws_security_group.emp_infra_db_security_group.id ]
 }
 

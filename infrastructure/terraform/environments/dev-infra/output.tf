@@ -29,3 +29,11 @@ output "dev_infra_db_server_endpoint" {
 output "dev_infra_db_secret_manager_arn" {
   value = module.dev_infra_db.emp_infra_db_secret_manager_arn
 }
+
+output "dev_infra_db_secret_access_role_arn" {
+  value = module.dev_infra_db.emp_infra_secret_access_role_arn
+}
+
+output "dev_infra_cluster_lb_role_arn" {
+  value = module.dev_infra_eks_cluster.emp_infra_lb_role_arn
+}
