@@ -29,7 +29,7 @@ kubectl version
 ## Docker installation
 
 sudo apt install docker.io -y
-sudo chmod -aG docker ubuntu
+sudo usermod -aG docker ubuntu
 newgrp docker
 
 ## Helm installation
