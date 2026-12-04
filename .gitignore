@@ -1,6 +1,7 @@
 # Environment files
 .env
 .env.*
+*.zip
 
 # Node
 node_modules

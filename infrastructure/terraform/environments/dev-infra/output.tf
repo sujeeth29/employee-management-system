@@ -1,5 +1,5 @@
 output "dev_infra_vpc_id" {
-  value = module.dev_vpc.emp_infra_vpc_id
+  value = module.dev_infra_vpc.emp_infra_vpc_id
 }
 
 output "dev_infra_cluster_endpint" {
@@ -16,4 +16,16 @@ output "dev_infra_ecr_urls" {
 
 output "dev_infra_ecr_registries_arns" {
   value = values(module.dev_infra_ecr)[*].emp_infra_ecr_registries_arns
+}
+
+output "dev_infra_db_server_endpoint" {
+  value = module.dev_infra_db.emp_infra_db_server_endpoint
+}
+
+# output "dev_infra_db_secret_manager_name" {
+#   value = module.dev_infra_db.emp_infra_db_secret_manager_name
+# }
+
+output "dev_infra_db_secret_manager_arn" {
+  value = module.dev_infra_db.emp_infra_db_secret_manager_arn
 }

@@ -45,6 +45,8 @@ resource "aws_route_table_association" "emp_pub_rt_appsub_associa" {
   subnet_id = values(aws_subnet.emp_infra_pub_subnets)[count.index].id
 }
 
+
+############## Cluster subnets #####################
 resource "aws_subnet" "emp_infra_pri_subnets" {
   for_each = var.emp_infra_private_subnet_keys
   vpc_id = aws_vpc.emp_infra_vpc.id
@@ -55,6 +57,18 @@ resource "aws_subnet" "emp_infra_pri_subnets" {
   }
 }
 
+############ RDS subnets ###################
+
+resource "aws_subnet" "emp_infra_db_pri_subnets" {
+  for_each = var.emp_infra_db_private_subnet_keys
+  vpc_id = aws_vpc.emp_infra_vpc.id
+  cidr_block = each.value.cidr
+  availability_zone = each.value.availability_zone
+  tags = {
+    Name = "${var.emp_infra_env}-db-pri-${each.value.subnet_name}"
+  }
+}
+##############################################
 resource "aws_nat_gateway" "emp_infra_natgw" {
   vpc_id = aws_vpc.emp_infra_vpc.id
   availability_mode = "regional"
@@ -79,5 +93,11 @@ resource "aws_route_table_association" "emp_infra_pri_rt_subnet_associa" {
   count = length(values(aws_subnet.emp_infra_pri_subnets)[*].id)
   route_table_id = aws_route_table.emp_infra_pri_rt.id
   subnet_id = values(aws_subnet.emp_infra_pri_subnets)[count.index].id
+}
+
+resource "aws_route_table_association" "emp_infra_db_pri_subnets_associa" {
+  count = length(values(aws_subnet.emp_infra_db_pri_subnets)[*].id)
+  route_table_id = aws_route_table.emp_infra_pri_rt.id
+  subnet_id = values(aws_subnet.emp_infra_db_pri_subnets)[count.index].id
 }
 

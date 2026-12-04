@@ -18,3 +18,6 @@ output "emp_infra_nat_gw_id" {
   value = aws_nat_gateway.emp_infra_natgw.id
 }
 
+output "emp_infra_db_private_subnet_ids" {
+  value = values(aws_subnet.emp_infra_db_pri_subnets)[*].id
+}

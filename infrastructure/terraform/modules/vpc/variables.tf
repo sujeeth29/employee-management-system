@@ -18,3 +18,11 @@ variable "emp_infra_private_subnet_keys" {
     subnet_name = string
   }))
 }
+
+variable "emp_infra_db_private_subnet_keys" {
+  type = map(object({
+    cidr = string
+    availability_zone = string
+    subnet_name = string
+  }))
+}

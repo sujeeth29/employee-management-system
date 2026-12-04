@@ -68,3 +68,35 @@ variable "dev_infra_cluster_lb_private_subnets" {
     availability_zone = string
   }))
 }
+
+variable "dev_infra_db_private_subnets" {
+  type = map(object({
+    cidr = string
+    availability_zone = string
+    subnet_name = string
+  }))
+}
+
+variable "dev_infra_db_instance_type" {
+  type = string
+}
+
+variable "dev_infra_db_allocated_storage" {
+  type = number
+}
+
+variable "dev_infra_db_multi_az" {
+  type = bool
+}
+
+variable "dev_infra_db_name" {
+  type = string
+}
+
+variable "dev_infra_db_username" {
+  type = string
+}
+
+variable "dev_infra_db_engine_version" {
+  type = string
+}

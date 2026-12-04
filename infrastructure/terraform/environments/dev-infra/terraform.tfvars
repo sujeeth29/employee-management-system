@@ -53,3 +53,23 @@ dev_infra_cluster_lb_private_subnets = {
     availability_zone = "ap-south-1b"
   }
 }
+
+dev_infra_db_private_subnets = {
+  "pri_db_subnet_1" = {
+    cidr = "10.0.6.0/28"
+    availability_zone = "ap-south-1a"
+    subnet_name = "subnet_1a"
+  }
+  "pri_db_subnet_2" = {
+    cidr = "10.0.6.128/28"
+    availability_zone = "ap-south-1b"
+    subnet_name = "subnet_1b"
+  }
+}
+
+dev_infra_db_allocated_storage = 20
+dev_infra_db_engine_version = "8.4.11"
+dev_infra_db_instance_type = "db.t3.micro"
+dev_infra_db_multi_az = false
+dev_infra_db_name = "empapp"
+dev_infra_db_username = "devadmin"

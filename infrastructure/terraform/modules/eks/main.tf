@@ -294,3 +294,52 @@ resource "aws_route_table_association" "emp_infra_cluster_lb_pri_sub_asso" {
   route_table_id = aws_route_table.emp_infra_cluster_lb_private_rt.id
   subnet_id = values(aws_subnet.emp_infra_cluster_lb_private_subnets)[count.index].id
 }
+
+################## AWS Elastic loadbalancer access to EKS Cluster #############################
+## 1. Require TLS certificate issued by OIDC issuer of EKS cluster
+data "tls_certificate" "emp_infra_eks_cert" {
+  url = aws_eks_cluster.emp_infra_eks_cluster.identity[0].oidc[0].issuer
+}
+## 2. Creating a trust relationship between OIDC issuer of EKS cluster and AWS IAM
+resource "aws_iam_openid_connect_provider" "emp_infra_oidc_trust" {
+  url = aws_eks_cluster.emp_infra_eks_cluster.identity[0].oidc[0].issuer
+  client_id_list = [ "sts.amazonaws.com" ]
+  thumbprint_list = [ data.tls_certificate.emp_infra_eks_cert.certificates[0].sha1_fingerprint ]
+}
+## 3. create an IAM Role with Fedeation trush relationship between EKS OIDC and AWS IAM along with required poliies
+resource "aws_iam_role" "emp_infra_eks_oidc_lb_role" {
+  name = "AmazonEKSLoadBalancerControllerRole"
+  assume_role_policy = jsonencode(
+    {
+      Version = "2012-10-17"
+      Statement = [{
+        Effect = "Allow"
+        Action = ["sts:AssumeRoleWithWebIdentity"]
+        Principal = {
+          Federated = aws_iam_openid_connect_provider.emp_infra_oidc_trust.arn 
+        }
+        Condition = {
+          StringEquals = {
+            "${replace(aws_iam_openid_connect_provider.emp_infra_oidc_trust.url, "https://","")}:sub" = [ "system:serviceaccount:kube-system:aws-load-balancer-controller" ]
+          }
+        }
+        Condition = {
+          StringEquals = {
+            "${replace(aws_iam_openid_connect_provider.emp_infra_oidc_trust.url, "https://","")}:aud" = [ "sts.amazonaws.com" ]
+          }
+        }
+      }] 
+    }
+  )
+}
+
+resource "aws_iam_policy" "emp_infra_cluster_lb_policy" {
+  name = "AmazonEksLoadbalancerControllerPolicy"
+  policy = file("${path.module}/lb_iam_policy.json")
+}
+
+resource "aws_iam_role_policy_attachment" "emp_infra_cluster_lb_policy_attachment" {
+  policy_arn = aws_iam_policy.emp_infra_cluster_lb_policy.arn
+  role = aws_iam_role.emp_infra_eks_oidc_lb_role.name
+}
+
