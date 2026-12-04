@@ -61,17 +61,17 @@ spec:
             httpGet:
               path: /api/departments
               port: 8080
-            initalDelaySeconds: 100
+            initialDelaySeconds: 100
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /api/departments
               port: 8080
-            initalDelaySeconds: 10
+            initialDelaySeconds: 10
             periodSeconds: 10
           readinessProbe:
             httpGet: 
               path: /api/departments
               port: 8080
-            initalDelaySeconds: 10
+            initialDelaySeconds: 10
             periodSeconds: 5
