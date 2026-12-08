@@ -53,7 +53,7 @@ pipeline {
                             variable: 'FE_SONAR_TOKEN'
                         )
                     ]) {
-                        ''' 
+                        sh ''' 
                         sonar \
                             -Dsonar.host.url=http://15.252.107.196:9000 \
                             -Dsonar.token=$FE_SONAR_TOKEN \
