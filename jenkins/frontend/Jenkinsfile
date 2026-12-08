@@ -43,6 +43,7 @@ pipeline {
             }
             steps{
                 script{
+                    sh 'npm install -g @sonar/scan'
                     sh 'node -v && npm -v && sonar --version'
                 }
             }
