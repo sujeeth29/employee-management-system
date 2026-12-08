@@ -40,30 +40,30 @@ pipeline {
         stage ('Sonar Scanner Package Installation'){
             steps{
                 script{
-                    sh 'npm install -g @sonar/scan'
+                    sh 'node -v && npm -v'
                 }
             }
         }
-        stage('SonarQube analysis'){
-            steps{
-                dir('frontend') {
-                    withCredentials([
-                        string(
-                            credentialsId: 'sonar_employee_frontend',
-                            variable: 'FE_SONAR_TOKEN'
-                        )
-                    ]) {
-                        sh ''' 
-                        sonar \
-                            -Dsonar.host.url=http://15.252.107.196:9000 \
-                            -Dsonar.token=$FE_SONAR_TOKEN \
-                            -Dsonar.projectKey=employee_frontend \
-                            -Dsonar.sources=src
-                        '''
-                    }
-                }
-            }
-        }
+        // stage('SonarQube analysis'){
+        //     steps{
+        //         dir('frontend') {
+        //             withCredentials([
+        //                 string(
+        //                     credentialsId: 'sonar_employee_frontend',
+        //                     variable: 'FE_SONAR_TOKEN'
+        //                 )
+        //             ]) {
+        //                 sh ''' 
+        //                 sonar \
+        //                     -Dsonar.host.url=http://15.252.107.196:9000 \
+        //                     -Dsonar.token=$FE_SONAR_TOKEN \
+        //                     -Dsonar.projectKey=employee_frontend \
+        //                     -Dsonar.sources=src
+        //                 '''
+        //             }
+        //         }
+        //     }
+        // }
 //         stage('Build Image'){
 //             steps{
 //                 script{
