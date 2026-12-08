@@ -6,9 +6,9 @@ pipeline {
         Image_name = "sujeeeth29/employee_project_fe"
         // CONTAINER_NAME = "employee_project_fe"
     }
-    tools {
-        nodejs 'nodejs18'
-    }
+    // tools {
+    //     nodejs 'nodejs18'
+    // }
     stages {
         stage('Cleanworkspace'){
             steps{
@@ -44,26 +44,29 @@ pipeline {
                 }
             }
         }
-        // stage('SonarQube analysis'){
-        //     steps{
-        //         dir('frontend') {
-        //             withCredentials([
-        //                 string(
-        //                     credentialsId: 'sonar_employee_frontend',
-        //                     variable: 'FE_SONAR_TOKEN'
-        //                 )
-        //             ]) {
-        //                 sh ''' 
-        //                 sonar \
-        //                     -Dsonar.host.url=http://15.252.107.196:9000 \
-        //                     -Dsonar.token=$FE_SONAR_TOKEN \
-        //                     -Dsonar.projectKey=employee_frontend \
-        //                     -Dsonar.sources=src
-        //                 '''
-        //             }
-        //         }
-        //     }
-        // }
+        stage('SonarQube analysis'){
+            tools {
+                nodejs 'nodejs22'
+            }
+            steps{
+                dir('frontend') {
+                    withCredentials([
+                        string(
+                            credentialsId: 'sonar_employee_frontend',
+                            variable: 'FE_SONAR_TOKEN'
+                        )
+                    ]) {
+                        sh ''' 
+                        sonar \
+                            -Dsonar.host.url=http://15.252.107.196:9000 \
+                            -Dsonar.token=$FE_SONAR_TOKEN \
+                            -Dsonar.projectKey=employee_frontend \
+                            -Dsonar.sources=src
+                        '''
+                    }
+                }
+            }
+        }
 //         stage('Build Image'){
 //             steps{
 //                 script{
