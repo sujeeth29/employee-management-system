@@ -38,6 +38,9 @@ pipeline {
             }
         }
         stage ('Sonar Scanner Package Installation'){
+            tools {
+                nodejs 'nodejs22'
+            }
             steps{
                 script{
                     sh 'node -v && npm -v'
