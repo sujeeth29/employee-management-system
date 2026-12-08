@@ -50,6 +50,7 @@ pipeline {
                         npm prefix -g
                         npm list -g --depth=0
                         ls -la "$(npm prefix -g)/bin/"
+                        sonar-scanner-npm --version
                     '''
                 }
             }
