@@ -83,25 +83,12 @@ pipeline {
             }
         }
         stage('Quality gate status'){
-            tools {
-                nodejs 'nodejs22'
-            }
             steps{
-                withCredentials([
-                    string(
-                        credentialsId: 'sonar_employee_frontend',
-                        variable: 'FE_SONAR_TOKE'
-                    ),
-                    string(
-                        credentialsId: 'sonar_host',
-                        variable: 'SONAR_HOST'
-                    )
                     timeout(time:5, units:'MINUTES'){
                         waitForQualityGate(
                             abortPipeline: true
                         )
                     }
-                ])
             }
             
         }
