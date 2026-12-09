@@ -61,23 +61,25 @@ pipeline {
             }
             steps{
                 dir('frontend') {
-                    withCredentials([
-                        string(
-                            credentialsId: 'sonar_employee_frontend',
-                            variable: 'FE_SONAR_TOKEN'
-                        ),
-                        string(
-                            credentialsId: 'sonarqube_host',
-                            variable: 'SONAR_HOST'
-                        )
-                    ]) {
-                        sh ''' 
-                        sonar-scanner-npm \
-                            -Dsonar.host.url=$SONAR_HOST \
-                            -Dsonar.token=$FE_SONAR_TOKEN \
-                            -Dsonar.projectKey=employee_frontend \
-                            -Dsonar.sources=src
-                        '''
+                    withSonarQubeEnv('sonar-server'){
+                        withCredentials([
+                            string(
+                                credentialsId: 'sonar_employee_frontend',
+                                variable: 'FE_SONAR_TOKEN'
+                            ),
+                            string(
+                                credentialsId: 'sonarqube_host',
+                                variable: 'SONAR_HOST'
+                            )
+                        ]) {
+                            sh ''' 
+                            sonar-scanner-npm \
+                                -Dsonar.host.url=$SONAR_HOST \
+                                -Dsonar.token=$FE_SONAR_TOKEN \
+                                -Dsonar.projectKey=employee_frontend \
+                                -Dsonar.sources=src
+                            '''
+                        }
                     }
                 }
             }
