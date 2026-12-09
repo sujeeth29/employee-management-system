@@ -67,7 +67,7 @@ pipeline {
                             variable: 'FE_SONAR_TOKEN'
                         ),
                         string(
-                            credentialsId: 'sonarqube_host'
+                            credentialsId: 'sonarqube_host',
                             variable: 'SONAR_HOST'
                         )
                     ]) {
