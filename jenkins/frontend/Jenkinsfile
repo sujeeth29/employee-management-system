@@ -99,9 +99,11 @@ pipeline {
                 nodejs 'nodejs18'
             }
             steps{
-                sh 'node -v && npm -v'
-                sh 'npm install'
-                sh 'npm run build'
+                dir('frontend'){
+                    sh 'node -v && npm -v'
+                    sh 'npm install'
+                    sh 'npm run build'
+                }
             }
         }
 //         stage('Build Image'){
