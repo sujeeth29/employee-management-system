@@ -3,7 +3,7 @@ pipeline {
     environment {
         build_number = "${env.BUILD_NUMBER}"
         commit = "${env.GIT_COMMIT.take(7)}"
-        Image_name = "sujeeeth29/employee_project_fe"
+        Image_name = "employee_frontend"
         // CONTAINER_NAME = "employee_project_fe"
     }
     // tools {
@@ -103,6 +103,13 @@ pipeline {
                     sh 'node -v && npm -v'
                     sh 'npm install'
                     sh 'npm run build'
+                }
+            }
+        }
+        stage('Building Docker Image'){
+            steps{
+                dir('frontend'){
+                    sh "docker build -t ${Image_name}:${build_number}_${commit} ."
                 }
             }
         }
