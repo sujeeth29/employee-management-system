@@ -94,6 +94,16 @@ pipeline {
             }
             
         }
+        stage('Install node modules and generate the build'){
+            tools{
+                nodejs 'nodejs18'
+            }
+            steps{
+                sh 'node -v && npm -v'
+                sh 'npm install'
+                sh 'npm run build'
+            }
+        }
 //         stage('Build Image'){
 //             steps{
 //                 script{
