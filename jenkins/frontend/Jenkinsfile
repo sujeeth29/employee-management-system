@@ -65,11 +65,15 @@ pipeline {
                         string(
                             credentialsId: 'sonar_employee_frontend',
                             variable: 'FE_SONAR_TOKEN'
+                        ),
+                        string(
+                            credentialsId: 'sonarqube_host'
+                            variable: 'SONAR_HOST'
                         )
                     ]) {
                         sh ''' 
                         sonar-scanner-npm \
-                            -Dsonar.host.url=http://15.252.107.196:9000 \
+                            -Dsonar.host.url=$SONAR_HOST \
                             -Dsonar.token=$FE_SONAR_TOKEN \
                             -Dsonar.projectKey=employee_frontend \
                             -Dsonar.sources=src
