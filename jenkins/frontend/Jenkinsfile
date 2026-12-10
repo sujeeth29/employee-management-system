@@ -3,7 +3,7 @@ pipeline {
     environment {
         build_number = "${env.BUILD_NUMBER}"
         commit = "${env.GIT_COMMIT.take(7)}"
-        repo__name = "employee_frontend"
+        repo_name = "employee_frontend"
         region = "ap-south-1"
         // CONTAINER_NAME = "employee_project_fe"
     }
