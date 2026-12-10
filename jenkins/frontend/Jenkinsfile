@@ -3,7 +3,8 @@ pipeline {
     environment {
         build_number = "${env.BUILD_NUMBER}"
         commit = "${env.GIT_COMMIT.take(7)}"
-        Image_name = "employee_frontend"
+        repo__name = "employee_frontend"
+        region = "ap-south-1"
         // CONTAINER_NAME = "employee_project_fe"
     }
     // tools {
@@ -21,7 +22,7 @@ pipeline {
                     echo "Build Number: ${build_number}"
                     echo "Commit message: ${commit}"
                     echo "Image Tag: ${build_number}_${commit}" 
-                    echo "Image Name: ${Image_name}"
+                    echo "Image Name: ${repo_name}"
                 }
             }
         }
@@ -109,10 +110,19 @@ pipeline {
         stage('Building Docker Image'){
             steps{
                 dir('frontend'){
-                    sh "docker build -t ${Image_name}:${build_number}_${commit} ."
+                    withCredentials ([
+                    string(
+                        credentialsId: 'aws_account_id',
+                        variable: 'account_id'
+                    )
+                    ]) {
+                        sh "docker build -t ${repo_name}:${build_number}_${commit} ."
+                        sh "docker image tag ${repo_name}:${build_number}_${commit} ${account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name}:${build_number}_${commit}"
+                    }
                 }
             }
         }
+
 //         stage('Build Image'){
 //             steps{
 //                 script{
