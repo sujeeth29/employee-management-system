@@ -110,14 +110,17 @@ pipeline {
         stage('Building Docker Image'){
             steps{
                 dir('frontend'){
-                    withCredentials ([
-                    string(
-                        credentialsId: 'aws_account_id',
-                        variable: 'account_id'
-                    )
-                    ]) {
-                        sh "docker build -t ${repo_name}:${build_number}_${commit} ."
-                        sh "docker image tag ${repo_name}:${build_number}_${commit} ${account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name}:${build_number}_${commit}"
+                    
+                        sh '''
+                        set -e
+                        set +x
+                        
+                        aws_account_id=${AWS_ACCOUNT_ID}
+                        
+                        docker build -t ${repo_name}:${build_number}_${commit} .
+                        docker image tag ${repo_name}:${build_number}_${commit} ${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name}:${build_number}_${commit}
+
+                        '''
                     }
                 }
             }
