@@ -137,6 +137,7 @@ pipeline {
 
                         aws_account_id="${AWS_ACCOUNT_ID}"
                         repo_name="${repo_name}"
+                        image_tag="${Image_tag}"
 
                         aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin $aws_account_id.dkr.ecr.ap-south-1.amazonaws.com
 
