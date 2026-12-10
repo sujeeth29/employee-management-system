@@ -111,17 +111,16 @@ pipeline {
             steps{
                 dir('frontend'){
                     
-                        sh '''
+                    sh '''
                         set -e
                         set +x
-                        
+                            
                         aws_account_id=${AWS_ACCOUNT_ID}
-                        
+                            
                         docker build -t ${repo_name}:${build_number}_${commit} .
                         docker image tag ${repo_name}:${build_number}_${commit} ${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name}:${build_number}_${commit}
 
-                        '''
-                    }
+                    '''
                 }
             }
         }
