@@ -6,6 +6,7 @@ pipeline {
         repo_name = "employee_frontend"
         region = "ap-south-1"
         Image_tag = "${env.BUILD_NUMBER}_${commit}"
+        aws_account_id = "${AWS_ACCOUNT_ID}"
         // CONTAINER_NAME = "employee_project_fe"
     }
     // tools {
@@ -122,6 +123,22 @@ pipeline {
                             
                         docker build -t ${repo_name}:${Image_tag} .
                         docker image tag ${repo_name}:${Image_tag} ${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name}:${image_tag}
+
+                    '''
+                }
+            }
+        }
+        stage('Assuming IAM role and Pushing Image to repo'){
+            steps{
+                withAWS(region:'ap-south-1', role:'ecr_access_role', roleAccount:env.aws_account_id){
+                    sh ''' 
+                        set -e
+                        set +x
+
+                        aws_account_id="${AWS_ACCOUNT_ID}"
+                        repo_name="${repo_name}"
+
+                        aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin $aws_account_id.dkr.ecr.ap-south-1.amazonaws.com
 
                     '''
                 }
