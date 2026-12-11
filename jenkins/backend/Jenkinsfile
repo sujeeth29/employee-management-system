@@ -10,7 +10,6 @@ pipeline{
         build_number = "${env.BUILD_NUMBER}"
         commit = "${env.GIT_COMMIT.take(7)}"
         image_tag = "${build_number}_${commit}"
-        aws_account_id = "${AWS_ACCOUNT_ID}"
         region = "ap-south-1"
     }
 
@@ -89,6 +88,7 @@ pipeline{
                     
                     set -e
                     set +x
+                    aws_account_id=${AWS_ACCOUNT_ID}
 
                     docker tag ${repo_name}:${image_tag} ${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name}:${image_tag}
 
