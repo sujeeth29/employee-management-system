@@ -10,6 +10,7 @@ pipeline{
         build_number = "${env.BUILD_NUMBER}"
         commit = "${env.GIT_COMMIT.take(7)}"
         image_tag = "${build_number}_${commit}"
+        aws_account_id = "${AWS_ACCOUNT_ID}"
     }
 
     stages{
@@ -75,7 +76,26 @@ pipeline{
             steps{
                 dir('backend'){
                     sh '''
-                        docker build -t employee_backend:01 .
+                        docker build -t $repo_name:$image_tag .
+                    '''
+                }
+            }
+        }
+        stage('Pushing docker image to Repo'){
+            steps{
+                withAWS(role:'ecr_access_role',roleAccount:env.aws_account_id,region:'ap-south-1'){
+                    sh ''' 
+                    
+                    set -e
+                    set +x
+
+                    docker tag $repo_name:$image_tag $aws_account_id.dkr.ecr.$region.amazonaws.com/$repo_name:$image_tag
+
+                    docker images
+                    aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin $aws_account_id.dkr.ecr.ap-south-1.amazonaws.com
+                    
+                    aws sts get-caller-identity
+
                     '''
                 }
             }
