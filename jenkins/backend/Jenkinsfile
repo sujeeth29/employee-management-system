@@ -42,6 +42,19 @@ pipeline{
                 }
             }
         }
+        stage('Sonarqube analysis'){
+            steps{
+                dir('backend'){
+                    withSonarQubeEnv('sonar-employee-backend-server'){
+                        sh ''' 
+                            mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                            -Dsonar.projectKey=employee_backend \
+                            -Dsonar.projectName='employee_backend' 
+                        '''
+                    }
+                }
+            }
+        }
         // stage('Maven validate'){
         //     steps{
         //         sh 'mvn validate'
