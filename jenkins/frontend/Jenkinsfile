@@ -65,24 +65,11 @@ pipeline {
             steps{
                 dir('frontend') {
                     withSonarQubeEnv('sonar-server'){
-                        withCredentials([
-                            string(
-                                credentialsId: 'sonar_employee_frontend',
-                                variable: 'FE_SONAR_TOKEN'
-                            ),
-                            string(
-                                credentialsId: 'sonarqube_host',
-                                variable: 'SONAR_HOST'
-                            )
-                        ]) {
-                            sh ''' 
+                        sh ''' 
                             sonar-scanner-npm \
-                                -Dsonar.host.url=$SONAR_HOST \
-                                -Dsonar.token=$FE_SONAR_TOKEN \
-                                -Dsonar.projectKey=employee_frontend \
-                                -Dsonar.sources=src
-                            '''
-                        }
+                            -Dsonar.projectKey=employee_frontend \
+                            -Dsonar.sources=src
+                        '''
                     }
                 }
             }
