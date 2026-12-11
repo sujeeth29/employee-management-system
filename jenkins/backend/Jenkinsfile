@@ -55,6 +55,20 @@ pipeline{
                 }
             }
         }
+        stage('Sonarqube Quality gate'){
+            steps{
+                timeout(time:5, unit: 'MINUTES'){
+                    waitForQualityGate(
+                        abortPipeline: true
+                    )
+                }
+            }
+        }
+        stage('Generating Artifact'){
+            steps{
+                sh 'mvn clean package -DskipTests'
+            }
+        }
         // stage('Maven validate'){
         //     steps{
         //         sh 'mvn validate'
