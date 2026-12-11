@@ -70,7 +70,15 @@ pipeline{
                     sh 'mvn clean package -DskipTests'
                 }
             }
-
+        }
+        stage('Building docker image'){
+            steps{
+                dir('backend'){
+                    sh '''
+                        docker build -t employee_backend:01 .
+                    '''
+                }
+            }
         }
         // stage('Maven validate'){
         //     steps{

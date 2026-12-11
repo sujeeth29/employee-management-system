@@ -1,20 +1,21 @@
-FROM maven:3.8.6-openjdk-11 AS builder
+# FROM maven:3.8.6-openjdk-11 AS builder
 
-WORKDIR /app
+# WORKDIR /app
 
-COPY pom.xml .
+# COPY pom.xml .
 
-RUN mvn dependency:go-offline
+# RUN mvn dependency:go-offline
 
-COPY src ./src
+# COPY src ./src
 
-RUN mvn package
+# RUN mvn package
 
 FROM eclipse-temurin:11-jre-jammy
 
 WORKDIR /app
 
-COPY --from=builder /app/target/employee-management-app-0.0.1-SNAPSHOT.jar app.jar
+# COPY --from=builder /app/target/employee-management-app-0.0.1-SNAPSHOT.jar app.jar
+COPY target/employee-management-app-0.0.1-SNAPSHOT.jar app.jar
 
 EXPOSE 8080
 
