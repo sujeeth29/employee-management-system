@@ -160,6 +160,7 @@ pipeline{
             steps{
                 dir('helm_charts'){
                     script{
+                        echo "Current Running version: $CURRENT_VERSION"
                         if (env.CURRENT_VERSION == 'blue'){
                             echo "Required approval to shift routing from blue to green"
                             def approve = input(
@@ -186,7 +187,7 @@ pipeline{
                                 echo 'Approval Rejected'
                             }
 
-                        } else if (env.$CURRENT_VERSION == 'green') {
+                        } else if (env.CURRENT_VERSION == 'green') {
                             echo "Required approval to shift routing from green to blue"
                             def approve = input(
                                 message: 'Do you approve to shift routing to blue?',
