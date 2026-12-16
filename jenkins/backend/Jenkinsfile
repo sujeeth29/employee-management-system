@@ -106,25 +106,24 @@ pipeline{
                 script{
                     env.CURRENT_VERSION = sh(
                     script: '''
-                        #!/bin/bash
-
-                        aws eks update-kubeconfig --name "dev-infra-cluster" >&2
-                        version=$(kubectl describe svc/dev-emp-backend-service -n dev-emp | grep -i 'green')
-
-                        if [ -n "$version" ]; then
-                            echo "green"
-                            exit 0
-                        fi
-
-                        version=$(kubectl describe svc/dev-emp-backend-service -n dev-emp | grep -i 'blue')
-
-                        if [ -n "$version" ]; then
-                            echo "blue"
-                            exit 0
-                        fi
+                        aws eks update-kubeconfig --name dev-infra-cluster >&2
+                        kubectl get svc dev-emp-backend-service -n dev-emp -o jsonpath='{.spec.selector.color}'
                     ''', returnStdout: true
                     ).trim()
                     echo "Current deployed version: ${env.CURRENT_VERSION}"
+                }
+            }
+        }
+        stage('Deployment'){
+            steps{
+                script{
+                    if (env.CURRENT_VERSION == 'blue'){
+                        echo "Deploying or updating version green"
+                    } else if (env.CURRENT_VERSION == 'green'){
+                        echo "Deploying or updating version blue"
+                    } else {
+                        echo "Validate the previous build"
+                    }
                 }
             }
         }
