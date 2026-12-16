@@ -60,6 +60,9 @@ module "dev_infra_eks_cluster" {
   emp_infra_igw_id = module.dev_infra_vpc.emp_infra_igw_id
   emp_infra_nat_gw_id = module.dev_infra_vpc.emp_infra_nat_gw_id
   emp_infra_ecr_registries_arns = values(module.dev_infra_ecr)[*].emp_infra_ecr_registries_arns
+  emp_infra_bastion_block_device_termination = var.dev_infra_cluster_bastion_block_device_termination
+  emp_infra_bastion_block_device_size =  var.dev_infra_cluster_bastion_block_device_size
+  emp_infra_bastion_block_device_type = var.dev_infra_cluster_bastion_block_device_type
   depends_on = [ module.dev_infra_vpc ]
 }
 

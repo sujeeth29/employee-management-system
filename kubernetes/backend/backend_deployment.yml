@@ -13,7 +13,7 @@ spec:
       labels:
         app: dev-emp-backend-pods
     spec:
-      serviceAccountName: dev-emp-app-be-sa
+      #serviceAccountName: dev-emp-app-be-sa
       imagePullSecrets:
         - name: docker-creds
       containers:

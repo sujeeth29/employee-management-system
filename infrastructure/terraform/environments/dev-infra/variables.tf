@@ -100,3 +100,15 @@ variable "dev_infra_db_username" {
 variable "dev_infra_db_engine_version" {
   type = string
 }
+
+variable "dev_infra_cluster_bastion_block_device_termination" {
+  type = bool
+}
+
+variable "dev_infra_cluster_bastion_block_device_size" {
+  type = number
+}
+
+variable "dev_infra_cluster_bastion_block_device_type" {
+  type = string
+}

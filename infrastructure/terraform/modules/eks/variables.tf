@@ -65,3 +65,15 @@ variable "emp_infra_cluster_lb_private_subnets" {
 variable "emp_infra_ecr_registries_arns" {
   type = list(string)
 }
+
+variable "emp_infra_bastion_block_device_termination" {
+  type = bool
+}
+
+variable "emp_infra_bastion_block_device_size" {
+  type = number
+}
+
+variable "emp_infra_bastion_block_device_type" {
+  type = string
+}

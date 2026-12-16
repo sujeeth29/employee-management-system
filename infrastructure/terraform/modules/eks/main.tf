@@ -77,6 +77,18 @@ resource "aws_security_group" "emp_infra_cluster_bastion_security_group" {
     protocol = "tcp"
     cidr_blocks = [ "0.0.0.0/0" ]
   }
+  ingress {
+    from_port = 8080
+    to_port = 8080
+    protocol = "tcp"
+    cidr_blocks = [ "0.0.0.0/0" ]
+  }
+  ingress {
+    from_port = 9000
+    to_port = 9000
+    protocol = "tcp"
+    cidr_blocks = [ "0.0.0.0/0" ]
+  }
   egress {
     from_port = 0
     to_port = 0
@@ -93,6 +105,11 @@ resource "aws_instance" "emp_infra_cluster_bastion" {
   iam_instance_profile = aws_iam_instance_profile.emp_infra_cluster_bastion_instance_policy[count.index].name
   instance_type = var.emp_infra_cluster_bastion_instance_type
   user_data = file("${path.module}/tools_installation.sh")
+  root_block_device {
+    delete_on_termination = var.emp_infra_bastion_block_device_termination
+    volume_size = var.emp_infra_bastion_block_device_size
+    volume_type = var.emp_infra_bastion_block_device_type
+  }
   tags = {
     Name = "${var.emp_infra_env}-cluster-bastion"
   }
