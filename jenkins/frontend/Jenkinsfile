@@ -3,7 +3,7 @@ pipeline {
     environment {
         build_number = "${env.BUILD_NUMBER}"
         commit = "${env.GIT_COMMIT.take(7)}"
-        repo_name = "employee_frontend"
+        repo_name = "dev-infra-repo-frontend"
         region = "ap-south-1"
         Image_tag = "${env.BUILD_NUMBER}_${commit}"
         aws_account_id = "${AWS_ACCOUNT_ID}"
@@ -64,7 +64,7 @@ pipeline {
             }
             steps{
                 dir('frontend') {
-                    withSonarQubeEnv('sonar-server'){
+                    withSonarQubeEnv('sonar-emp-frontend-server'){
                         sh ''' 
                             sonar-scanner-npm \
                             -Dsonar.projectKey=employee_frontend \
@@ -117,7 +117,7 @@ pipeline {
         }
         stage('Assuming IAM role and Pushing Image to repo'){
             steps{
-                withAWS(region:'ap-south-1', role:'ecr_access_role', roleAccount:env.aws_account_id){
+                // withAWS(region:'ap-south-1', role:'ecr_access_role', roleAccount:env.aws_account_id){
                     sh ''' 
                         set -e
                         set +x
@@ -130,7 +130,7 @@ pipeline {
 
                         docker push $aws_account_id.dkr.ecr.ap-south-1.amazonaws.com/$repo_name:$image_tag
                     '''
-                }
+                // }
             }
         }
 
