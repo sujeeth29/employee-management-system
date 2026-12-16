@@ -116,13 +116,42 @@ pipeline{
         }
         stage('Deployment'){
             steps{
-                script{
-                    if (env.CURRENT_VERSION == 'blue'){
-                        echo "Deploying or updating version green"
-                    } else if (env.CURRENT_VERSION == 'green'){
-                        echo "Deploying or updating version blue"
-                    } else {
-                        echo "Validate the previous build"
+                dir('helm_charts'){
+                    script{
+                        withCredentials([
+                            string(credentialsId: 'AWS_RDS_HOST',
+                            variable: 'RDS_HOST'),
+                            string(credentialsId: 'SECRET_ARN',
+                            variable: 'SECRET_ARN')
+                        ]){
+                            if (env.CURRENT_VERSION == 'blue'){
+                                echo "---- Deploying or updating version green -----"
+                                sh '''
+                                    aws_account_id=${AWS_ACCOUNT_ID}
+                                    aws eks update-kubeconfig --name dev-infra-cluster
+                                    helm update --install backend-green backend/ \
+                                        --namespace dev-emp --create-namespace \
+                                        --set secrets.MYSQL_HOST="$RDS_HOST" --set secrets.aws_secret_arn="$SECRET_ARN" \
+                                        --set deployment.container.imageName=${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name} \
+                                        --set deployment.container.imageTag=${image_tag} \
+                                        -f backend/values-green.yaml 
+                                '''
+                            } else if (env.CURRENT_VERSION == 'green'){
+                                echo "Deploying or updating version blue"
+                                sh '''
+                                    aws_account_id=${AWS_ACCOUNT_ID}
+                                    aws eks update-kubeconfig --name dev-infra-cluster
+                                    helm update --install backend-green backend/ \
+                                        --namespace dev-emp --create-namespace \
+                                        --set secrets.MYSQL_HOST="$RDS_HOST" --set secrets.aws_secret_arn="$SECRET_ARN" \
+                                        --set deployment.container.imageName=${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name} \
+                                        --set deployment.container.imageTag=${image_tag} \
+                                        -f backend/values-blue.yaml 
+                                '''
+                            } else {
+                                echo "Validate the previous build"
+                            }
+                        }
                     }
                 }
             }

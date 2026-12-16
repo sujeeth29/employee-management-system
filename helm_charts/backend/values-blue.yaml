@@ -7,9 +7,9 @@ configmap:
 
 secrets:
   name: dev-emp-backend-secrets
-  MYSQL_DB: ZW1wZGI=
+  MYSQL_DB: ZW1wYXBw
   MYSQL_HOST: 
-  JWT_SECRET: 
+  aws_secret_arn: 
 
 backend_serviceaccount:
   name: dev-emp-app-be-sa

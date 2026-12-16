@@ -1,4 +1,5 @@
 namespace: dev-emp
+version: green
 
 configmap:
   name: dev-emp-backend-configmap
@@ -7,10 +8,11 @@ configmap:
 
 secrets:
   name: dev-emp-backend-secrets
-  MYSQL_DB: ZW1wZGI=
-  # MYSQL_HOST: 
-  MYSQL_PASSWORD: VXNlcjEyMzQ1
-  MYSQL_USER: dXNlcg==
+  MYSQL_DB: ZW1wYXBw
+  MYSQL_HOST: 
+  aws_secret_arn: 
+  # MYSQL_PASSWORD: VXNlcjEyMzQ1
+  # MYSQL_USER: dXNlcg==
  # JWT_SECRET: 
 
 backend_serviceaccount:
