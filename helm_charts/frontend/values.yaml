@@ -1,0 +1,33 @@
+namespace: dev-emp
+
+deployment:
+  name: dev-emp-frontend-dp
+  replicas: 2
+  podName: dev-emp-frontend-pods
+  container:
+    name: dev-emp-frontend-container
+    imageName:
+    imageTag:
+    imagePullPolicy: "Always"
+    port: 80
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "200Mi"
+      limits:
+        cpu: "200m"
+        memory: "400Mi"
+    probe:
+      path: /
+
+service:
+  name: dev-emp-frontend-service
+  port: 80
+
+ingress:
+  name: dev-emp-frontend-ingress
+  certificateArn: 
+
+backendService:
+  name: dev-emp-backend-service
+  port: 8080

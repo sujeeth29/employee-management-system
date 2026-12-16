@@ -1,0 +1,10 @@
+namespace: dev-emp
+
+frontend_service:
+  name: dev-emp-frontend-service
+  port: 80
+
+frontend_pod: 
+  app: dev-emp-frontend-pod
+  color: blue
+  container_port: 80

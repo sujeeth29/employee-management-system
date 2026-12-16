@@ -1,0 +1,13 @@
+namespace: dev-emp
+
+ingress:
+  name: dev-emp-ingress
+  certificateArn:
+  
+frontend_service:
+  name: dev-emp-frontend-service
+  port: 80
+
+backend_service:
+  name: dev-emp-backend-service
+  port: 8080

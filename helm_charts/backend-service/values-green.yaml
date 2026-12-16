@@ -1,0 +1,9 @@
+namespace: dev-emp
+backend_service:
+  name: dev-emp-backend-service
+  port: 8080
+
+backend_pod:
+  app: dev-emp-backend-pod
+  color: green
+  container_port: 8080

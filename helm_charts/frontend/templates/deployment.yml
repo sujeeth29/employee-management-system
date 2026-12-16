@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: "{{ .Values.deployment.name }}-{{ .Values.version }}"
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.deployment.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.deployment.pod.app }}
+      color: {{ .Values.version }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.deployment.pod.app }}
+        color: {{ .Values.version }}
+    spec:
+      containers:
+        - name: {{ .Values.deployment.container.name }}
+          image: "{{ .Values.deployment.container.imageName }}:{{ .Values.deployment.container.imageTag }}"
+          imagePullPolicy: {{ .Values.deployment.container.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.deployment.container.port }}
+          resources:
+            requests:
+              cpu: {{ .Values.deployment.container.resources.requests.cpu }}
+              memory: {{ .Values.deployment.container.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.deployment.container.resources.limits.cpu }} 
+              memory: {{ .Values.deployment.container.resources.limits.memory }}
+          startupProbe:
+            httpGet:
+              path: {{ .Values.deployment.container.probe.path }}
+              port: {{ .Values.deployment.container.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.deployment.container.probe.path }}
+              port: {{ .Values.deployment.container.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          readinessProbe: 
+            httpGet:
+              path: {{ .Values.deployment.container.probe.path }}
+              port: {{ .Values.deployment.container.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 5

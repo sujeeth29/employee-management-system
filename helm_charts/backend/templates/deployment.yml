@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: "{{ .Values.deployment.name }}-{{ .Values.version }}"
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.deployment.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.deployment.pod.app }}
+      color: {{ .Values.version }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.deployment.pod.app }}
+        color: {{ .Values.version }}
+    spec:
+      serviceAccountName: {{ .Values.backend_serviceaccount.name }} 
+      # imagePullSecrets:
+      #   - name: docker-creds
+      containers:
+        - name: "{{ .Values.deployment.container.name }}-{{ .Values.version }}"
+          image: "{{ .Values.deployment.container.imageName }}:{{ .Values.deployment.container.imageTag }}"
+          ports:
+            - containerPort: {{ .Values.deployment.container.port }}
+          imagePullPolicy: {{ .Values.deployment.container.imagePullPolicy }}
+          env:
+            - name: MYSQL_HOST
+              value: dev-emp-db-service
+              valueFrom:
+                secretKeyRef:
+                  name: "{{ .Values.secrets.name }}-{{ .Values.version }}"
+                  key: MYSQL_HOST
+            - name: AWS_SECRET_NAME
+              value: ## Pass the secret manager arn
+            - name: MYSQL_DB
+              valueFrom:
+                secretKeyRef:
+                  name: "{{ .Values.secrets.name }}-{{ .Values.version }}"
+                  key: MYSQL_DB
+            - name: MYSQL_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: "{{ .Values.configmap.name }}-{{ .Values.version }}"
+                  key: MYSQL_PORT
+            - name: SSL_STATUS
+              valueFrom:
+                configMapKeyRef:
+                  name: "{{ .Values.configmap.name }}-{{ .Values.version }}"
+                  key: SSL_STATUS
+            - name: JWT_SECRET
+              valueFrom:
+                configMapKeyRef:
+                  name: "{{ .Values.configmap.name }}-{{ .Values.version }}"
+                  key: JWT_SECRET
+          resources:
+            requests:
+              cpu: {{ .Values.deployment.container.resources.requests.cpu }}
+              memory: {{ .Values.deployment.container.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.deployment.container.resources.limits.cpu }}
+              memory: {{ .Values.deployment.container.resources.limits.memory }}
+          startupProbe:
+            httpGet:
+              path: {{ .Values.deployment.container.probe.path }}
+              port: {{ .Values.deployment.container.port }}
+            initialDelaySeconds: 100
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.deployment.container.probe.path }}
+              port: {{ .Values.deployment.container.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: 
+              path: {{ .Values.deployment.container.probe.path }}
+              port: {{ .Values.deployment.container.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 5

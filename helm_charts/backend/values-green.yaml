@@ -1,0 +1,40 @@
+namespace: dev-emp
+
+configmap:
+  name: dev-emp-backend-configmap
+  MYSQL_PORT: "3306"
+  SSL_STATUS: "REQUIRED"
+
+secrets:
+  name: dev-emp-backend-secrets
+  MYSQL_DB: ZW1wZGI=
+  # MYSQL_HOST: 
+  MYSQL_PASSWORD: VXNlcjEyMzQ1
+  MYSQL_USER: dXNlcg==
+ # JWT_SECRET: 
+
+backend_serviceaccount:
+  name: dev-emp-app-be-sa
+
+
+deployment:
+  name: dev-emp-backend-dp
+  replicas: 1
+  pod:
+    app: dev-emp-backend-pod
+    color: green
+  container:
+    name: dev-emp-backend-container
+    imageName: "dev-emp-backend-image"
+    imageTag: "01"
+    port: 8080
+    imagePullPolicy: "Always"
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "300Mi"
+      limits:
+        cpu: "300m"
+        memory: "600Mi"
+    probe:
+      path: "/api/departments"
