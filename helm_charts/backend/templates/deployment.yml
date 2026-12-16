@@ -31,7 +31,7 @@ spec:
                   name: "{{ .Values.secrets.name }}-{{ .Values.version }}"
                   key: MYSQL_HOST
             - name: AWS_SECRET_NAME
-              value: {{ .Values.secrets.aws_secret_arn }}## Pass the secret manager arn
+              value: {{ .Values.secrets.aws_secret_arn }}  ## Pass the secret manager arn
             - name: MYSQL_DB
               valueFrom:
                 secretKeyRef:
