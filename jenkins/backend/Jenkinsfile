@@ -108,17 +108,19 @@ pipeline{
                     script: '''
                         #!/bin/bash
 
-                        aws eks update-kubeconfig --name "dev-infra-cluster"
-                        version=$(kubectl describe dev-emp-backend-service -n dev-emp | grep -i 'green')
+                        aws eks update-kubeconfig --name "dev-infra-cluster" >&2
+                        version=$(kubectl describe svc/dev-emp-backend-service -n dev-emp | grep -i 'green')
 
                         if [ -n "$version" ]; then
                             echo "green"
+                            exit 0
                         fi
 
-                        version=$(kubectl describe dev-emp-backend-service -n dev-emp | grep -i 'blue')
+                        version=$(kubectl describe svc/dev-emp-backend-service -n dev-emp | grep -i 'blue')
 
                         if [ -n "$version" ]; then
                             echo "blue"
+                            exit 0
                         fi
                     ''', returnStdout: true
                     ).trim()
