@@ -141,7 +141,7 @@ pipeline{
                                 sh '''
                                     aws_account_id=${AWS_ACCOUNT_ID}
                                     aws eks update-kubeconfig --name dev-infra-cluster
-                                    helm upgrade --install backend-green backend/ \
+                                    helm upgrade --install backend-blue backend/ \
                                         --namespace dev-emp --create-namespace \
                                         --set secrets.MYSQL_HOST="$RDS_HOST" --set secrets.aws_secret_arn="$SECRET_ARN" \
                                         --set deployment.container.imageName=${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name} \
