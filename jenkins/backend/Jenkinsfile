@@ -101,6 +101,31 @@ pipeline{
                 // }
             }
         }
+        stage('Identify the current running version'){
+            steps{
+                script{
+                    env.CURRENT_VERSION = sh(
+                    script: '''
+                        #!/bin/bash
+
+                        aws eks update-kubeconfig --name "dev-infra-cluster"
+                        version=$(kubectl describe dev-emp-backend-service -n dev-emp | grep -i 'green')
+
+                        if [ -n "$version" ]; then
+                            echo "green"
+                        fi
+
+                        version=$(kubectl describe dev-emp-backend-service -n dev-emp | grep -i 'blue')
+
+                        if [ -n "$version" ]; then
+                            echo "blue"
+                        fi
+                    ''', returnStdout: true
+                    ).trim()
+                    echo "Current deployed version: ${env.CURRENT_VERSION}"
+                }
+            }
+        }
         // stage('Maven validate'){
         //     steps{
         //         sh 'mvn validate'
