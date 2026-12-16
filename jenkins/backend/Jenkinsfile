@@ -6,7 +6,7 @@ pipeline{
     }
 
     environment {
-        repo_name = 'employee_backend'
+        repo_name = 'dev-infra-repo-backend'
         build_number = "${env.BUILD_NUMBER}"
         commit = "${env.GIT_COMMIT.take(7)}"
         image_tag = "${build_number}_${commit}"
@@ -46,7 +46,7 @@ pipeline{
         stage('Sonarqube analysis'){
             steps{
                 dir('backend'){
-                    withSonarQubeEnv('sonar-employee-backend-server'){
+                    withSonarQubeEnv('sonar-emp-backend-server'){
                         sh ''' 
                             mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
                             -Dsonar.projectKey=employee_backend \
@@ -83,22 +83,22 @@ pipeline{
         }
         stage('Pushing docker image to Repo'){
             steps{
-                withAWS(role:'ecr_access_role',roleAccount:env.aws_account_id,region:'ap-south-1'){
+                // withAWS(role:'ecr_access_role',roleAccount:env.aws_account_id,region:'ap-south-1'){
                     sh ''' 
                     
-                    set -e
-                    set +x
-                    aws_account_id=${AWS_ACCOUNT_ID}
+                        set -e
+                        set +x
+                        aws_account_id=${AWS_ACCOUNT_ID}
 
-                    docker tag ${repo_name}:${image_tag} ${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name}:${image_tag}
+                        docker tag ${repo_name}:${image_tag} ${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name}:${image_tag}
 
-                    docker images
-                    aws ecr get-login-password --region $region | docker login --username AWS --password-stdin $aws_account_id.dkr.ecr.ap-south-1.amazonaws.com
-                    
-                    docker push ${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name}:${image_tag}
+                        docker images
+                        aws ecr get-login-password --region $region | docker login --username AWS --password-stdin $aws_account_id.dkr.ecr.ap-south-1.amazonaws.com
+                        
+                        docker push ${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name}:${image_tag}
 
                     '''
-                }
+                // }
             }
         }
         // stage('Maven validate'){
