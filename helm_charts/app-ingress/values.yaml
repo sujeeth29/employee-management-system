@@ -3,6 +3,7 @@ namespace: dev-emp
 ingress:
   name: dev-emp-ingress
   certificateArn:
+  app_url: 
   
 frontend_service:
   name: dev-emp-frontend-service

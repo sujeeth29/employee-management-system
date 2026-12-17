@@ -14,7 +14,7 @@ metadata:
 spec:
   ingressClassName: alb 
   rules:
-    - host: app.omegatechlabs.space
+    - host: {{ .Values.ingress.app_url }}
       http:
         paths:
           - path: /
