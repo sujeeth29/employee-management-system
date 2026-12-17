@@ -6,7 +6,6 @@ pipeline {
         repo_name = "dev-infra-repo-frontend"
         region = "ap-south-1"
         Image_tag = "${env.BUILD_NUMBER}_${commit}"
-        aws_account_id = "${AWS_ACCOUNT_ID}"
         // CONTAINER_NAME = "employee_project_fe"
     }
     // tools {
@@ -131,6 +130,115 @@ pipeline {
                         docker push $aws_account_id.dkr.ecr.ap-south-1.amazonaws.com/$repo_name:$image_tag
                     '''
                 // }
+            }
+        }
+        stage('Identify the current running version'){
+            steps{
+                script{
+                    env.CURRENT_VERSION = sh(
+                    script: '''
+                        aws eks update-kubeconfig --name dev-infra-cluster >&2
+                        kubectl get svc dev-emp-frontend-service -n dev-emp -o jsonpath='{.spec.selector.color}'
+                    ''', returnStdout: true
+                    ).trim()
+                    echo "Current deployed version: ${env.CURRENT_VERSION}"
+                }
+            }
+        }
+        stage('Deployment'){
+            steps{
+                dir('helm_charts'){
+                    script{
+                            if (env.CURRENT_VERSION == 'blue'){
+                                echo "---- Deploying or updating version green -----"
+                                sh '''
+                                    aws_account_id=${AWS_ACCOUNT_ID}
+                                    aws eks update-kubeconfig --name dev-infra-cluster
+                                    helm upgrade --install frontend-green frontend/ \
+                                        --namespace dev-emp --create-namespace \
+                                        --set deployment.container.imageName=${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name} \
+                                        --set deployment.container.imageTag=${Image_tag} \
+                                        -f frontend/values-green.yaml 
+                                '''
+                            } else if (env.CURRENT_VERSION == 'green'){
+                                echo "---- Deploying or updating version blue ----"
+                                sh '''
+                                    aws_account_id=${AWS_ACCOUNT_ID}
+                                    aws eks update-kubeconfig --name dev-infra-cluster
+                                    helm upgrade --install frontend-blue frontend/ \
+                                        --namespace dev-emp --create-namespace \
+                                        --set deployment.container.imageName=${aws_account_id}.dkr.ecr.${region}.amazonaws.com/${repo_name} \
+                                        --set deployment.container.imageTag=${Image_tag} \
+                                        -f frontend/values-blue.yaml 
+                                '''
+                            } else {
+                                echo "Validate the previous build"
+                            }
+                    }
+                }
+            }
+        }
+        stage('Manual Approval for Routing traffic'){
+            steps{
+                dir('helm_charts'){
+                    script{
+                        echo "Current Running version: $CURRENT_VERSION"
+                        if (env.CURRENT_VERSION == 'blue'){
+                            echo "Required approval to shift routing from blue to green"
+                            def approve = input(
+                                message: 'Do you approve to shift routing to green?',
+                                ok: 'Submit',
+                                parameters: [
+                                    choice(
+                                        name: 'APPROVAL',
+                                        choices: ['APPROVE', 'REJECT'],
+                                        description: 'Select your decision'
+                                    )
+                                ]
+                            )
+                            if (approve == 'APPROVE'){
+                                echo 'Routing traffic to Green version'
+                                sh '''
+                                    aws eks update-kubeconfig --name dev-infra-cluster
+
+                                    helm upgrade --install frontend-service frontend-service/ --namespace dev-emp \
+                                    --create-namespace -f frontend-service/values-green.yaml
+                                '''
+                                echo 'Traffic successfully shifted to blue'
+                            } else {
+                                echo 'Approval Rejected'
+                            }
+
+                        } else if (env.CURRENT_VERSION == 'green') {
+                            echo "Required approval to shift routing from green to blue"
+                            def approve = input(
+                                message: 'Do you approve to shift routing to blue?',
+                                ok: 'Submit',
+                                parameters: [
+                                    choice(
+                                        name: 'APPROVAL',
+                                        choices: ['APPROVE', 'REJECT'],
+                                        description: 'Select your decision'
+                                    )
+                                ]
+                            )
+                            if (approve == 'APPROVE'){
+                                echo 'Routing traffic to Blue version'
+                                sh '''
+                                    aws eks update-kubeconfig --name dev-infra-cluster
+
+                                    helm upgrade --install frontend-service frontend-service/ --namespace dev-emp \
+                                    --create-namespace -f frontend-service/values-blue.yaml
+                                '''
+                                echo 'Traffic successfully shifted to blue'
+                            } else {
+                                echo 'Approval Rejected'
+                            }
+                        } else {
+                            echo "No version available"
+                        }
+                    }
+                }
             }
         }
 

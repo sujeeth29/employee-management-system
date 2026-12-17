@@ -1,0 +1,6 @@
+namespace: kube-system
+
+lb_serviceaccount:
+  account_id:
+  name: aws-load-balancer-controller
+  iam_role: 
