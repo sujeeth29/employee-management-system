@@ -327,7 +327,6 @@ The backend reads its database settings from environment variables, so it runs l
 
 ## Planned improvements
 
-- Move `JWT_SECRET` into Secrets Manager
 - Add Trivy image and IaC scanning, and `helm lint` to the pipelines
 - Add HPA, PodDisruptionBudgets and NetworkPolicies, and run more than one replica
 - Add Prometheus and Grafana for monitoring and alerting
