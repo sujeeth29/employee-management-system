@@ -1,7 +1,7 @@
 data "terraform_remote_state" "dev_infra" {
   backend = "s3"
   config = {
-    bucket = "sujeeth-cloud-storage-2"
+    bucket = "<mention your s3 bucket name>"
     key = "dev/state_file/dev.tfstate"
     region = "ap-south-1"
   }
