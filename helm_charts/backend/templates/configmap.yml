@@ -6,4 +6,4 @@ metadata:
 data:
   MYSQL_PORT: "{{ .Values.configmap.MYSQL_PORT }}"
   SSL_STATUS: "{{ .Values.configmap.SSL_STATUS }}"
-  JWT_SECRET: "{{ .Values.configmap.JWT_SECRET }}" 
+  
